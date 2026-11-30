@@ -765,7 +765,10 @@ const getServer = () => {
 };
 
 // Hostinger (and most PaaS) inject PORT; MCP_PORT kept for backwards compatibility.
-const MCP_PORT = parseInt(process.env.PORT || process.env.MCP_PORT || '3000', 10);
+// Some hosts (Passenger / LiteSpeed lsnode) pass a socket path instead of a number in PORT.
+const RAW_PORT = process.env.PORT || process.env.MCP_PORT || '3000';
+const PORT_IS_NUMERIC = /^\d+$/.test(RAW_PORT);
+const MCP_PORT = PORT_IS_NUMERIC ? parseInt(RAW_PORT, 10) : 3000;
 const MCP_HOST = process.env.HOST || '0.0.0.0';
 const AUTH_PORT = process.env.MCP_AUTH_PORT ? parseInt(process.env.MCP_AUTH_PORT, 10) : 3001;
 
@@ -991,13 +994,19 @@ if (useOAuth && authMiddleware) {
     app.delete('/mcp', mcpDeleteHandler);
 }
 
-app.listen(MCP_PORT, MCP_HOST, error => {
+const onListen = (error?: Error) => {
     if (error) {
         console.error('Failed to start server:', error);
         process.exit(1);
     }
-    console.log(`MCP Streamable HTTP Server listening on ${MCP_HOST}:${MCP_PORT}`);
-});
+    console.log(`MCP Streamable HTTP Server listening on ${PORT_IS_NUMERIC ? `${MCP_HOST}:${MCP_PORT}` : RAW_PORT}`);
+};
+console.log(`Starting MCP server (node ${process.version}, PORT=${process.env.PORT ?? '(unset)'})`);
+if (PORT_IS_NUMERIC) {
+    app.listen(MCP_PORT, MCP_HOST, onListen);
+} else {
+    app.listen(RAW_PORT, onListen);
+}
 
 // Handle server shutdown
 process.on('SIGINT', async () => {
