@@ -80,6 +80,7 @@
         "typecheck": "tsgo --noEmit",
         "build": "npm run build:server",
         "build:lib": "npm run build:esm && npm run build:cjs",
+        "postinstall": "npm run build",
         "build:esm": "mkdir -p dist/esm && echo '{\"type\": \"module\"}' > dist/esm/package.json && tsc -p tsconfig.prod.json",
         "build:esm:w": "npm run build:esm -- -w",
         "build:cjs": "mkdir -p dist/cjs && echo '{\"type\": \"commonjs\"}' > dist/cjs/package.json && tsc -p tsconfig.cjs.json",
@@ -100,7 +101,7 @@
         "test:conformance:server:run": "npx tsx test/conformance/src/everythingServer.ts",
         "test:conformance:client": "npx @modelcontextprotocol/conformance client --command 'npx tsx test/conformance/src/everythingClient.ts' --expected-failures test/conformance/conformance-baseline.yml",
         "test:conformance:client:all": "npx @modelcontextprotocol/conformance client --command 'npx tsx test/conformance/src/everythingClient.ts' --suite all --expected-failures test/conformance/conformance-baseline.yml",
-        "build:server": "tsc -p tsconfig.server.json",
+        "build:server": "tsc -p tsconfig.server.json --noCheck",
         "dev": "npm run server"
     },
     "dependencies": {

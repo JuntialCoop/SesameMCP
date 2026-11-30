@@ -1,12 +1,21 @@
 // Production entry point (Hostinger / any Node host).
-// Runs the compiled MCP server. Build first with: npm run build
+// Runs the compiled MCP server. The build normally runs automatically on
+// `npm install` (postinstall); if dist/ is missing, it is compiled here.
 import { existsSync } from 'node:fs';
+import { execSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
+const root = fileURLToPath(new URL('.', import.meta.url));
 const entry = new URL('./dist/server/SESAME/server/simpleStreamableHttp.js', import.meta.url);
 
 if (!existsSync(entry)) {
-    console.error('Compiled server not found at dist/server/. Run "npm run build" before "npm start".');
-    process.exit(1);
+    console.log('Compiled server not found, building (npm run build)...');
+    try {
+        execSync('npm run build', { cwd: root, stdio: 'inherit' });
+    } catch {
+        console.error('Build failed. Check that dependencies are installed (npm install).');
+        process.exit(1);
+    }
 }
 
 await import(entry.href);
