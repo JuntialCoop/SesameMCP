@@ -764,7 +764,9 @@ const getServer = () => {
     return server;
 };
 
-const MCP_PORT = process.env.MCP_PORT ? parseInt(process.env.MCP_PORT, 10) : 3000;
+// Hostinger (and most PaaS) inject PORT; MCP_PORT kept for backwards compatibility.
+const MCP_PORT = parseInt(process.env.PORT || process.env.MCP_PORT || '3000', 10);
+const MCP_HOST = process.env.HOST || '0.0.0.0';
 const AUTH_PORT = process.env.MCP_AUTH_PORT ? parseInt(process.env.MCP_AUTH_PORT, 10) : 3001;
 
 const app = createMcpExpressApp({
@@ -989,12 +991,12 @@ if (useOAuth && authMiddleware) {
     app.delete('/mcp', mcpDeleteHandler);
 }
 
-app.listen(MCP_PORT, error => {
+app.listen(MCP_PORT, MCP_HOST, error => {
     if (error) {
         console.error('Failed to start server:', error);
         process.exit(1);
     }
-    console.log(`MCP Streamable HTTP Server listening on port ${MCP_PORT}`);
+    console.log(`MCP Streamable HTTP Server listening on ${MCP_HOST}:${MCP_PORT}`);
 });
 
 // Handle server shutdown
